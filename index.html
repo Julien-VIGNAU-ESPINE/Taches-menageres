@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Répartition des Tâches Ménagères</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #5c677d;
+            text-align: center;
+        }
+
+        .tasks-list,
+        .person-section {
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dotted #eee;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-item button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+            margin: 0 2px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .task-item button:hover {
+            opacity: 0.9;
+        }
+
+        .person-section {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .person {
+            width: 45%;
+            padding: 15px;
+            background-color: #e8f5e9;
+            border-radius: 6px;
+        }
+
+        .person h2 {
+            margin-top: 0;
+            color: #388e3c;
+        }
+
+        .person ul {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+        }
+
+        .total-score {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .difference {
+            text-align: center;
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .equal {
+            background-color: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .unequal {
+            background-color: #ffcdd2;
+            color: #c62828;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Liste des Tâches Ménagères</h1>
+
+        <div class="tasks-list">
+            <h3>Tâches disponibles</h3>
+            <div id="available-tasks">
+            </div>
+        </div>
+
+        <div class="person-section">
+            <div class="person" id="julien-section">
+                <h2>Julien</h2>
+                <div class="total-score" id="julien-score">Poids total : 0</div>
+                <h3>Ses Tâches :</h3>
+                <ul id="julien-tasks">
+                </ul>
+            </div>
+
+            <div class="person" id="clara-section">
+                <h2>Clara</h2>
+                <div class="total-score" id="clara-score">Poids total : 0</div>
+                <h3>Ses Tâches :</h3>
+                <ul id="clara-tasks">
+                </ul>
+            </div>
+        </div>
+
+        <div class="difference" id="score-difference">
+            Les poids des tâches sont égaux !
+        </div>
+
+    </div>
+
+    <script>
+        // 1. Définir les tâches avec leur poids
+        const allTasks = [
+            { name: "Faire à manger", weight: 5 },
+            { name: "Passer le balais/aspirateur", weight: 1 },
+            { name: "Faire la vaisselle/Vider le lave-vaisselle", weight: 3 },
+            { name: "Faire la lessive et plier", weight: 4 },
+            { name: "Nettoyer la salle de bain", weight: 5 },
+            { name: "Sortir les poubelles", weight: 1 },
+            { name: "Faire les courses", weight: 3 }
+        ];
+
+        // 2. Variables pour suivre les scores et les tâches
+        let julienScore = 0;
+        let claraScore = 0;
+        const julienTasks = [];
+        const claraTasks = [];
+
+        // 3. Références aux éléments du DOM
+        const availableTasksDiv = document.getElementById('available-tasks');
+        const julienTasksList = document.getElementById('julien-tasks');
+        const claraTasksList = document.getElementById('clara-tasks');
+        const julienScoreDisplay = document.getElementById('julien-score');
+        const claraScoreDisplay = document.getElementById('clara-score');
+        const scoreDifferenceDiv = document.getElementById('score-difference');
+
+
+        // 4. Fonction pour mettre à jour les scores et l'affichage
+        function updateScoresAndDisplay() {
+            // Mise à jour des affichages des scores
+            julienScoreDisplay.textContent = `Poids total : ${julienScore}`;
+            claraScoreDisplay.textContent = `Poids total : ${claraScore}`;
+
+            // Mise à jour de la liste des tâches de Julien
+            julienTasksList.innerHTML = julienTasks.map(task =>
+                `<li>${task.name} (Poids: ${task.weight})</li>`
+            ).join('');
+
+            // Mise à jour de la liste des tâches de Clara
+            claraTasksList.innerHTML = claraTasks.map(task =>
+                `<li>${task.name} (Poids: ${task.weight})</li>`
+            ).join('');
+
+            // Affichage de la différence
+            if (julienScore === claraScore) {
+                scoreDifferenceDiv.className = 'difference equal';
+                scoreDifferenceDiv.textContent = "Les poids des tâches sont égaux ! 🎉";
+            } else {
+                const difference = Math.abs(julienScore - claraScore);
+                const leadingPerson = julienScore > claraScore ? 'Julien' : 'Clara';
+                scoreDifferenceDiv.className = 'difference unequal';
+                scoreDifferenceDiv.textContent = `${leadingPerson} a une charge supérieure de ${difference} points.`;
+            }
+        }
+
+        // 5. Fonction pour ajouter une tâche
+        function addTask(taskIndex, person) {
+            const task = allTasks[taskIndex];
+
+            if (person === 'julien') {
+                julienScore += task.weight;
+                julienTasks.push(task);
+            } else if (person === 'clara') {
+                claraScore += task.weight;
+                claraTasks.push(task);
+            }
+
+            // Une fois attribuée, on retire la tâche de la liste disponible
+            document.getElementById(`task-item-${taskIndex}`).remove();
+
+            // On met à jour l'affichage
+            updateScoresAndDisplay();
+        }
+
+        // 6. Afficher la liste des tâches disponibles au chargement de la page
+        function renderAvailableTasks() {
+            availableTasksDiv.innerHTML = allTasks.map((task, index) => `
+                <div class="task-item" id="task-item-${index}">
+                    <span>
+                        **${task.name}** (Poids: ${task.weight})
+                    </span>
+                    <div>
+                        <button onclick="addTask(${index}, 'julien')">Attribuer à Julien</button>
+                        <button onclick="addTask(${index}, 'clara')">Attribuer à Clara</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Initialisation de la page
+        renderAvailableTasks();
+        updateScoresAndDisplay(); // Pour afficher les scores initiaux (0)
+    </script>
+
+</body>
+
+</html>
